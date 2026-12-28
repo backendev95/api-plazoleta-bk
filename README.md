@@ -1,5 +1,27 @@
 # Proyecto Base Implementando Clean Architecture
 
+# iniciar cola de mensajeria aws
+
+.\scripts\iniciar-emulador.ps1
+. .\scripts\entorno.ps1
+
+aws sts get-caller-identity
+
+$tema = aws sns create-topic --name pedidos-listos --query TopicArn --output text
+$cola = aws sqs create-queue --queue-name pedidos-listos-cola --query QueueUrl --output text
+$colaArn = aws sqs get-queue-attributes --queue-url $cola --attribute-names QueueArn --query Attributes.QueueArn --output text
+
+.\scripts\permitir-envio-a-cola.ps1 -ColaUrl $cola -Servicio sns.amazonaws.com -OrigenArn $tema
+aws sns subscribe --topic-arn $tema --protocol sqs --notification-endpoint $colaArn
+
+# ver la cola de mensajes
+
+aws sqs receive-message --queue-url $cola --max-number-of-messages 10 --wait-time-seconds 10 --query "Messages[].Body" --output text
+
+
+
+
+
 ## Antes de Iniciar
 
 Empezaremos por explicar los diferentes componentes del proyectos y partiremos de los componentes externos, continuando con los componentes core de negocio (dominio) y por último el inicio y configuración de la aplicación.

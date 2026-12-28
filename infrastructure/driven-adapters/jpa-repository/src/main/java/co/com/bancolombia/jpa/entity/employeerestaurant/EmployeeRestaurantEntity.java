@@ -1,4 +1,4 @@
-package co.com.bancolombia.jpa.entity.employeeRestaurant;
+package co.com.bancolombia.jpa.entity.employeerestaurant;
 
 import jakarta.persistence.Column;
 

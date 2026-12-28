@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: "${PORT}"
 spring:
   application:
     name: "api-plazoleta"
@@ -48,6 +48,24 @@ adapters:
       retry-backoff: 500ms
       circuit-breaker:
         name: users-api
+  traceability:
+    url: "${API_TRAZABILIDAD_URL}"
+    timeout-ms: 5000
+    resilience:
+      timeout: 5s
+      max-retries: 2
+      retry-backoff: 500ms
+      circuit-breaker:
+        name: users-api
+  messaging:
+    url: "${API_MENSAJERIA_URL}"
+    timeout-ms: 5000
+    resilience:
+      timeout: 5s
+      max-retries: 2
+      retry-backoff: 500ms
+      circuit-breaker:
+        name: users-api
 resilience4j:
   circuitbreaker:
     instances:
@@ -72,3 +90,9 @@ resilience4j:
 springdoc:
   api-docs:
     version: openapi_3_0
+aws:
+  region: "${AWS_REGION}"
+  sns:
+    endpoint: "${AWS_ENDPOINT}"
+    topic-arn: "${AWS_TOPIC_ARN}"
+    sms-enabled: "${AWS_SMS_ENABLE}"

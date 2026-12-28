@@ -15,7 +15,7 @@ import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
-import java.math.BigInteger;
+import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
@@ -25,12 +25,16 @@ public class OrderHandler {
     private final OrderDtoMapper orderDtoMapper;
     private final Util util;
 
+    private static final Pattern PIN_PATTERN = Pattern.compile("\\d{6}");
+
     public Mono<ServerResponse> createOrder(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(request.bodyToMono(CreateOrderRequest.class)
                         .switchIfEmpty(BusinessException.error(ExceptionCodeEnum.GENERAL_INVALID_REQUEST)))
-                .flatMap(tupla ->
-                        orderUseCase.createOrder(orderDtoMapper.toModel(tupla.getT2()), tupla.getT1()))
+                .flatMap(tuple -> orderUseCase
+                        .createOrder(orderDtoMapper.toModel(
+                                tuple.getT2()),
+                                tuple.getT1()))
                 .map(orderDtoMapper::toResponse)
                 .flatMap(order -> ServerResponse
                 .status(HttpStatus.CREATED)
@@ -43,12 +47,12 @@ public class OrderHandler {
                 util.parseQueryParamEnum(request, "orderStatus", OrderStatusEnum.class),
                 util.intParam(request, "page", 0,0, Integer.MAX_VALUE),
                 util.intParam(request, "size", 10,1, 50))
-                .flatMapMany(tupla -> orderUseCase
+                .flatMapMany(tuple -> orderUseCase
                         .getAllByRestaurantIdAndStatusIn(
-                                tupla.getT2(),
-                                tupla.getT3(),
-                                tupla.getT4(),
-                                tupla.getT1()))
+                                tuple.getT2(),
+                                tuple.getT3(),
+                                tuple.getT4(),
+                                tuple.getT1()))
                 .map(orderDtoMapper::toResponse)
                 .collectList()
                 .flatMap(orders -> ServerResponse.ok().bodyValue(orders));
@@ -57,13 +61,56 @@ public class OrderHandler {
     public Mono<ServerResponse> assignOrderToEmployee(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(util.parseId(request, "id"))
-                .flatMap(tupla -> orderUseCase
+                .flatMap(tuple -> orderUseCase
                         .assignOrderToEmployee(
-                                tupla.getT2(),
-                                tupla.getT1()
-                        ))
+                                tuple.getT2(),
+                                tuple.getT1()))
+                .then(ServerResponse.noContent().build());
+    }
+
+    public Mono<ServerResponse> cancelOrder(ServerRequest request) {
+        return AuthenticatedUserResolver.from(request)
+                .zipWith(util.parseId(request, "id"))
+                .flatMap(tuple -> orderUseCase
+                        .cancelOrder(
+                                tuple.getT2(),
+                                tuple.getT1()))
                 .map(orderDtoMapper::toResponse)
-                .flatMap(order -> ServerResponse.ok().bodyValue(order));
+                .then(ServerResponse.noContent().build());
+    }
+
+    public Mono<ServerResponse> setOrderReady(ServerRequest request) {
+        return AuthenticatedUserResolver.from(request)
+                .zipWith(util.parseId(request, "id"))
+                .flatMap(tuple -> orderUseCase
+                        .setOrderReady(
+                                tuple.getT2(),
+                                tuple.getT1()))
+                .then(ServerResponse.noContent().build());
+    }
+
+    public Mono<ServerResponse> deliverOrder(ServerRequest request) {
+        return Mono.zip(
+                        AuthenticatedUserResolver.from(request),
+                        util.parseId(request, "id"),
+                        util.parseQueryParamString(request, "pinNumber", PIN_PATTERN))
+                .flatMap(tuple -> orderUseCase
+                        .deliverOrder(
+                                tuple.getT2(),
+                                tuple.getT3(),
+                                tuple.getT1()))
+                .then(ServerResponse.noContent().build());
+    }
+
+    public Mono<ServerResponse> getOrderTrace(ServerRequest request) {
+        return AuthenticatedUserResolver.from(request)
+                .zipWith((util.parseId(request, "id")))
+                .flatMap(tuple -> orderUseCase
+                        .getOrderTrace(
+                                tuple.getT2(),
+                                tuple.getT1()))
+                .map(orderDtoMapper::toResponse)
+                .flatMap(orderTrace -> ServerResponse.ok().bodyValue(orderTrace));
     }
 
 }

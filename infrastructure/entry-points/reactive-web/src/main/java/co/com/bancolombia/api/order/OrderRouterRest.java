@@ -25,7 +25,12 @@ public class OrderRouterRest {
                 .path(ApiPaths.BASE_URL, order -> order
                         .POST(ApiPaths.ORDER, orderHandler::createOrder)
                         .GET(ApiPaths.ORDER, orderHandler::getAllByRestaurantIdAndStatusIn)
-                        .PATCH(ApiPaths.ORDER + ApiPaths.ID, orderHandler::assignOrderToEmployee))
+                        .GET(ApiPaths.ORDER + ApiPaths.ID, orderHandler::getOrderTrace)
+                        .PATCH(ApiPaths.ORDER + ApiPaths.ID, orderHandler::assignOrderToEmployee)
+                        .PATCH(ApiPaths.ORDER + ApiPaths.CANCEL, orderHandler::cancelOrder)
+                        .PATCH(ApiPaths.ORDER + ApiPaths.READY, orderHandler::setOrderReady)
+                        .PATCH(ApiPaths.ORDER + ApiPaths.DELIVER, orderHandler::deliverOrder)
+                )
                 .build();
     }
 }

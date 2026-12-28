@@ -33,9 +33,11 @@ public class DishHandler {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(request.bodyToMono(CreateDishRequest.class)
                         .switchIfEmpty(BusinessException.error(ExceptionCodeEnum.GENERAL_INVALID_REQUEST)))
-                .map(this::validate)
-                .flatMap(tupla ->
-                        dishUseCase.createDish(dishDtoMapper.toModel(tupla.getT2()), tupla.getT1()))
+                .map(this::validateBody)
+                .flatMap(tuple -> dishUseCase
+                        .createDish(dishDtoMapper.toModel(
+                                tuple.getT2()), 
+                                tuple.getT1()))
                 .flatMap(dish -> ServerResponse
                         .created(URI.create(ApiPaths.BASE_URL + ApiPaths.DISHES + "/" + dish.getId()))
                         .bodyValue(dishDtoMapper.toResponse(dish)));
@@ -44,14 +46,20 @@ public class DishHandler {
     public Mono<ServerResponse> deleteDish(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(util.parseId(request, "id"))
-                .flatMap(tupla -> dishUseCase.deleteDish(tupla.getT2(), tupla.getT1()))
+                .flatMap(tuple -> dishUseCase
+                        .deleteDish(
+                                tuple.getT2(), 
+                                tuple.getT1()))
                 .then(ServerResponse.noContent().build());
     }
 
     public Mono<ServerResponse> changeStatus(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(util.parseId(request, "id"))
-                .flatMap(tupla -> dishUseCase.changeStatus(tupla.getT2(), tupla.getT1()))
+                .flatMap(tuple -> dishUseCase
+                        .changeStatus(
+                                tuple.getT2(),
+                                tuple.getT1()))
                 .then(ServerResponse.noContent().build());
     }
 
@@ -60,11 +68,13 @@ public class DishHandler {
                         AuthenticatedUserResolver.from(request),
                         util.parseId(request, "id"),
                         readBody(request))
-                .flatMap(tupla -> dishUseCase.updateDish(
-                        tupla.getT2(),
-                        dishDtoMapper.toModel(tupla.getT3()),
-                        tupla.getT1()))
-                .then(ServerResponse.ok().build());
+                .flatMap(tuple -> dishUseCase
+                        .updateDish(
+                                tuple.getT2(),
+                                dishDtoMapper.toModel(tuple.getT3()),
+                                tuple.getT1()))
+                .map(dishDtoMapper::toResponse)
+                .flatMap(dish -> ServerResponse.ok().bodyValue(dish));
     }
 
     public Mono<ServerResponse> getDishesByRestaurantId(ServerRequest request) {
@@ -73,12 +83,12 @@ public class DishHandler {
                         util.parseQueryParamInt(request, "restaurantId"),
                         util.intParam(request, "page", 0,0, Integer.MAX_VALUE),
                         util.intParam(request, "size", 10,1, 50))
-                .flatMapMany(tupla -> dishUseCase
+                .flatMapMany(tuple -> dishUseCase
                         .findAllByRestaurantIdAndActiveTrue(
-                                tupla.getT2(),
-                                tupla.getT3(),
-                                tupla.getT4(),
-                                tupla.getT1()
+                                tuple.getT2(),
+                                tuple.getT3(),
+                                tuple.getT4(),
+                                tuple.getT1()
                         ))
                 .map(dishDtoMapper::toResponse)
                 .collectList()
@@ -89,10 +99,10 @@ public class DishHandler {
     private Mono<UpdateDishRequest> readBody(ServerRequest request) {
         return request.bodyToMono(UpdateDishRequest.class)
                 .switchIfEmpty(Mono.defer(() -> BusinessException.error(ExceptionCodeEnum.GENERAL_INVALID_REQUEST)))
-                .map(this::validate);
+                .map(this::validateBody);
     }
 
-    private <T> T validate(T body) {
+    private <T> T validateBody(T body) {
         Set<ConstraintViolation<T>> violations = validator.validate(body);
         if (!violations.isEmpty()) {
             throw new BusinessException(ExceptionCodeEnum.GENERAL_INVALID_REQUEST);

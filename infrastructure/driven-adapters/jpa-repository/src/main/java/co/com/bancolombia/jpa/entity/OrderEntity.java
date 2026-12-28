@@ -1,6 +1,6 @@
 package co.com.bancolombia.jpa.entity;
 
-import co.com.bancolombia.jpa.entity.orderDish.OrderDishEntity;
+import co.com.bancolombia.jpa.entity.order.OrderDishEntity;
 import co.com.bancolombia.model.enums.OrderStatusEnum;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -41,6 +41,9 @@ public class OrderEntity {
 
     @Column(name = "fecha_orden", nullable = false)
     private LocalDateTime orderDate;
+
+    @Column(name = "numero_pin", unique = true, length = 10)
+    private String pinNumber;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderDishEntity> dishes = new ArrayList<>();

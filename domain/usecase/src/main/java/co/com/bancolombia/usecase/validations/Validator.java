@@ -10,11 +10,10 @@ import co.com.bancolombia.model.exceptions.FieldError;
 import co.com.bancolombia.model.exceptions.ValidationException;
 import co.com.bancolombia.model.order.Order;
 import co.com.bancolombia.model.order.OrderDish;
+import co.com.bancolombia.model.order.OrderTrace;
 import co.com.bancolombia.model.order.gateway.OrderRepository;
 import co.com.bancolombia.model.restaurant.gateway.RestaurantRepository;
-import co.com.bancolombia.model.user.User;
 import co.com.bancolombia.model.user.gateways.UserRepository;
-import lombok.AllArgsConstructor;
 import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
@@ -24,13 +23,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@AllArgsConstructor
-public class Validator {
+public record Validator(
+        RestaurantRepository restaurantRepository,
+        DishRepository dishRepository,
+        OrderRepository orderRepository,
+        UserRepository userRepository
+) {
 
-    private final RestaurantRepository restaurantRepository;
-    private final DishRepository dishRepository;
-    private final OrderRepository orderRepository;
-    private final UserRepository userRepository;
 
     public Mono<Void> validateRestaurantOwnership(BigInteger restaurantId, BigInteger userId) {
         return restaurantRepository.findByRestaurantId(restaurantId)
@@ -71,6 +70,11 @@ public class Validator {
                 .switchIfEmpty(Mono.defer(() ->
                         BusinessException.error(ExceptionCodeEnum.ORDER_AND_EMPLOYEE_DIFFERENT_RESTAURANT)))
                 .thenReturn(order);
+    }
+
+    public Mono<Order> validateExistingOrder(BigInteger orderId) {
+        return orderRepository.getById(orderId)
+                .switchIfEmpty(Mono.defer(() -> BusinessException.error(ExceptionCodeEnum.ORDER_NOT_FOUND)));
     }
 
     public Mono<Void> validateDishes(List<OrderDish> dishes, BigInteger restaurantId) {

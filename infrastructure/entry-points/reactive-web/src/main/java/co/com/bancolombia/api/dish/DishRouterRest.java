@@ -23,7 +23,7 @@ public class DishRouterRest {
                     beanClass = DishHandler.class, beanMethod = "deleteDish"),
             @RouterOperation(path = ApiPaths.BASE_URL + ApiPaths.DISHES + ApiPaths.ID, method = RequestMethod.PATCH,
                     beanClass = DishHandler.class, beanMethod = "changeStatus"),
-            @RouterOperation(path = ApiPaths.BASE_URL + ApiPaths.DISHES + ApiPaths.ID_UPDATE, method = RequestMethod.PATCH,
+            @RouterOperation(path = ApiPaths.BASE_URL + ApiPaths.DISHES + ApiPaths.UPDATE, method = RequestMethod.PATCH,
                     beanClass = DishHandler.class, beanMethod = "updateDish")
     })
     public RouterFunction<ServerResponse> dishRouterFunction(DishHandler dishHandler) {
@@ -32,7 +32,7 @@ public class DishRouterRest {
                         .POST(ApiPaths.DISHES, dishHandler::createDish)
                         .DELETE(ApiPaths.DISHES + ApiPaths.ID, dishHandler::deleteDish)
                         .PATCH(ApiPaths.DISHES + ApiPaths.ID, dishHandler::changeStatus)
-                        .PATCH(ApiPaths.DISHES + ApiPaths.ID_UPDATE, dishHandler::updateDish)
+                        .PATCH(ApiPaths.DISHES + ApiPaths.UPDATE, dishHandler::updateDish)
                         .GET(ApiPaths.DISHES, dishHandler::getDishesByRestaurantId)
                 )
                 .build();

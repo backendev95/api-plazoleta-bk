@@ -1,13 +1,11 @@
 package co.com.bancolombia.jpa.adapter;
 
 import co.com.bancolombia.jpa.entity.OrderEntity;
-import co.com.bancolombia.jpa.entity.orderDish.OrderDishEntity;
-import co.com.bancolombia.jpa.entity.orderDish.OrderDishId;
+import co.com.bancolombia.jpa.entity.order.OrderDishEntity;
+import co.com.bancolombia.jpa.entity.order.OrderDishId;
 import co.com.bancolombia.jpa.helper.AdapterOperations;
 import co.com.bancolombia.jpa.repository.OrderJpaRepository;
-import co.com.bancolombia.model.enums.ExceptionCodeEnum;
 import co.com.bancolombia.model.enums.OrderStatusEnum;
-import co.com.bancolombia.model.exceptions.BusinessException;
 import co.com.bancolombia.model.order.Order;
 import co.com.bancolombia.model.order.OrderDish;
 import co.com.bancolombia.model.order.gateway.OrderRepository;
@@ -22,7 +20,6 @@ import reactor.core.publisher.Mono;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -92,6 +89,7 @@ public class OrderJpaRepositoryAdapter extends AdapterOperations<Order, OrderEnt
         entity.setRestaurantId(order.getRestaurantId());
         entity.setStatus(order.getStatus());
         entity.setOrderDate(order.getOrderDate());
+        entity.setPinNumber(order.getPinNumber());
 
         order.getDishes().forEach(item -> {
             OrderDishEntity dish = new OrderDishEntity();
@@ -111,6 +109,7 @@ public class OrderJpaRepositoryAdapter extends AdapterOperations<Order, OrderEnt
                 .restaurantId(entity.getRestaurantId())
                 .status(entity.getStatus())
                 .orderDate(entity.getOrderDate())
+                .pinNumber(entity.getPinNumber())
                 .dishes(entity.getDishes().stream()
                         .map(orderDish -> new OrderDish(orderDish.getId().getDishId(), orderDish.getQuantity()))
                         .toList())

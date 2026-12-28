@@ -1,6 +1,5 @@
 package co.com.bancolombia.api.restaurant;
 
-import co.com.bancolombia.api.config.ApiPaths;
 import co.com.bancolombia.api.mapper.RestaurantDtoMapper;
 import co.com.bancolombia.api.restaurant.dto.request.CreateRestaurantRequest;
 import co.com.bancolombia.api.security.AuthenticatedUserResolver;
@@ -21,8 +20,6 @@ import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
-import java.net.URI;
-
 @Component
 @RequiredArgsConstructor
 public class RestaurantHandler {
@@ -35,8 +32,10 @@ public class RestaurantHandler {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(request.bodyToMono(CreateRestaurantRequest.class)
                         .switchIfEmpty(BusinessException.error(ExceptionCodeEnum.GENERAL_INVALID_REQUEST)))
-                .flatMap(tupla ->
-                        restauranteUseCase.createRestaurant(restaurantDtoMapper.toModel(tupla.getT2()), tupla.getT1()))
+                .flatMap(tuple -> restauranteUseCase
+                        .createRestaurant(restaurantDtoMapper.toModel(
+                                tuple.getT2()),
+                                tuple.getT1()))
                 .then(ServerResponse.status(HttpStatus.CREATED).build());
     }
 
@@ -45,8 +44,11 @@ public class RestaurantHandler {
                 AuthenticatedUserResolver.from(request),
                 util.intParam(request, "page", 0,0, Integer.MAX_VALUE),
                 util.intParam(request, "size", 10,1, 50))
-                .flatMapMany(tupla -> restauranteUseCase.
-                        getAllRestaurants(tupla.getT2(), tupla.getT3(), tupla.getT1()))
+                .flatMapMany(tuple -> restauranteUseCase
+                        .getAllRestaurants(
+                                tuple.getT2(),
+                                tuple.getT3(),
+                                tuple.getT1()))
                 .map(restaurantDtoMapper::toResponse)
                 .collectList()
                 .flatMap(restaurants -> ServerResponse.ok().bodyValue(restaurants));
@@ -71,7 +73,10 @@ public class RestaurantHandler {
     public Mono<ServerResponse> validateIsOwnership(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(util.parseId(request, "id"))
-                .flatMap(tupla -> restauranteUseCase.validateIsOwnership(tupla.getT2(), tupla.getT1()))
+                .flatMap(tuple -> restauranteUseCase
+                        .validateIsOwnership(
+                                tuple.getT2(),
+                                tuple.getT1()))
                 .then(ServerResponse.noContent().build());
     }
 

@@ -8,7 +8,6 @@ public record OrderResponse(
         BigInteger id,
         BigInteger restaurantId,
         BigInteger clientId,
-        BigInteger chefId,
         String status,
         LocalDateTime orderDate,
         List<OrderDishResponse> dishes

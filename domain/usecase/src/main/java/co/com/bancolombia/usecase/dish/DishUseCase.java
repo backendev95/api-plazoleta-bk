@@ -11,20 +11,20 @@ import co.com.bancolombia.model.restaurant.gateway.RestaurantRepository;
 import co.com.bancolombia.model.role.RoleName;
 import co.com.bancolombia.usecase.validations.FieldValidator;
 import co.com.bancolombia.usecase.validations.Validator;
-import lombok.RequiredArgsConstructor;
+import lombok.NonNull;
 import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
 
-@RequiredArgsConstructor
-public class DishUseCase {
+public record DishUseCase (
+        DishRepository dishRepository,
+        RestaurantRepository  restaurantRepository,
+        CategoryRepository categoryRepository,
+        Validator validator
 
-    private final DishRepository dishRepository;
-    private final RestaurantRepository  restaurantRepository;
-    private final CategoryRepository categoryRepository;
-    private final Validator validator;
+){
 
-    public Mono<Dish> createDish(Dish dish, AuthenticatedUser authenticatedUser) {
+    public Mono<Dish> createDish(@NonNull Dish dish, AuthenticatedUser authenticatedUser) {
         return validateFields(dish)
                 .then(Mono.defer(() -> validateIsOwner(authenticatedUser.role())))
                 .then(Mono.defer(() -> validator.validateRestaurantOwnership(dish.getRestaurantId(), authenticatedUser.id())))

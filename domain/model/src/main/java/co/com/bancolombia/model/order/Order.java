@@ -21,6 +21,7 @@ public class Order {
     private BigInteger chefId;
     private OrderStatusEnum status;
     private LocalDateTime orderDate;
+    private String pinNumber;
     private List<OrderDish> dishes;
 
 }

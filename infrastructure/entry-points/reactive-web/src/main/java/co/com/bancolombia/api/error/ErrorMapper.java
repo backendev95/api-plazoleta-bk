@@ -40,6 +40,11 @@ public final class ErrorMapper {
                  ORDER_ONE_OR_MORE_DISHES_UNAVAILABLE,
                  ORDER_AND_EMPLOYEE_DIFFERENT_RESTAURANT,
                  ORDER_STATUS_NOT_PENDING,
+                 ORDER_STATUS_CANCELLED,
+                 ORDER_STATUS_NOT_PREPARING,
+                 ORDER_STATUS_NOT_READY,
+                 ORDER_INCORRECT_PIN_INSERTED,
+
 
                  USER_ID_REQUIRED -> HttpStatus.BAD_REQUEST;
 
@@ -47,6 +52,8 @@ public final class ErrorMapper {
                     HttpStatus.UNAUTHORIZED;
 
             case DISH_USER_NOT_AUTHORIZED_OR_NOT_OWNER,
+                 ORDER_NOT_BELONG_TO_CLIENT,
+                 ORDER_ALREADY_ASSIGNED_TO_OTHER_EMPLOYEE,
                  AUTH_USER_NOT_AUTHORIZED -> HttpStatus.FORBIDDEN;
 
             case RESTAURANT_NOT_FOUND,
@@ -66,7 +73,8 @@ public final class ErrorMapper {
                     HttpStatus.INTERNAL_SERVER_ERROR;
 
 
-            case USER_SERVICE_ERROR ->
+            case USER_SERVICE_ERROR,
+                 ORDER_TRACE_SERVICE_ERROR ->
                     HttpStatus.SERVICE_UNAVAILABLE;
         };
     }

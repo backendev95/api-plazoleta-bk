@@ -63,7 +63,8 @@ public class SecurityConfig {
 
                         // -----------------  ORDERS  ----------------- //
                         .pathMatchers(HttpMethod.POST, ORDERS + "/**").hasRole(RoleName.CLIENT)
-                        .pathMatchers(HttpMethod.GET, ORDERS + "/**").hasRole(RoleName.EMPLOYEE)
+                        .pathMatchers(HttpMethod.PATCH, ORDERS + ApiPaths.CANCEL).hasRole(RoleName.CLIENT)
+                        .pathMatchers(HttpMethod.GET, ORDERS + "/**").hasAnyRole(RoleName.EMPLOYEE, RoleName.CLIENT)
                         .pathMatchers(HttpMethod.PATCH, ORDERS + "/**").hasRole(RoleName.EMPLOYEE)
                         .anyExchange().authenticated())
                 .addFilterAt(authFilter, SecurityWebFiltersOrder.AUTHENTICATION)

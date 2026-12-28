@@ -8,11 +8,11 @@ import org.springframework.web.reactive.function.server.ServerRequest;
 import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
+import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
 public class Util {
-
 
     public Mono<BigInteger> parseId(ServerRequest request, String nameField) {
         return Mono.fromSupplier(() -> {
@@ -38,6 +38,21 @@ public class Util {
                 })
                 .onErrorMap(IllegalArgumentException.class,
                         e -> new BusinessException(ExceptionCodeEnum.GENERAL_INVALID_FIELD_VALUE, nameField));
+    }
+
+    public Mono<String> parseQueryParamString(ServerRequest request, String nameField) {
+        return Mono.fromSupplier(() -> request.queryParam(nameField)
+                .map(String::strip)
+                .filter(value -> !value.isEmpty())
+                .orElseThrow(() -> new BusinessException(
+                        ExceptionCodeEnum.GENERAL_REQUIRED_PARAMETER, nameField)));
+    }
+
+    public Mono<String> parseQueryParamString(ServerRequest request, String nameField, Pattern pattern) {
+        return parseQueryParamString(request, nameField)
+                .filter(value -> pattern.matcher(value).matches())
+                .switchIfEmpty(Mono.error(() -> new BusinessException(
+                        ExceptionCodeEnum.GENERAL_INVALID_FIELD_VALUE, nameField)));
     }
 
     public <E extends Enum<E>> Mono<E> parseQueryParamEnum(ServerRequest request, String nameField, Class<E> enumType) {

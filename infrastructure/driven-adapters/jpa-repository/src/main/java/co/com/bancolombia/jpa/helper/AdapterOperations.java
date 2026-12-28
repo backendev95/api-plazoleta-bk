@@ -48,11 +48,6 @@ public abstract class AdapterOperations<E, D, I, R extends CrudRepository<D, I> 
         return toEntity(saveData(data));
     }
 
-    protected List<E> saveAllEntities(List<E> entities) {
-        List<D> list = entities.stream().map(this::toData).toList();
-        return toList(saveData(list));
-    }
-
     public List<E> toList(Iterable<D> iterable) {
         return stream(iterable.spliterator(), false).map(this::toEntity).toList();
     }
@@ -63,19 +58,6 @@ public abstract class AdapterOperations<E, D, I, R extends CrudRepository<D, I> 
 
     protected Iterable<D> saveData(List<D> data) {
         return repository.saveAll(data);
-    }
-
-    public E findById(I id) {
-        return toEntity(repository.findById(id).orElse(null));
-    }
-
-    public List<E> findByExample(E entity) {
-        return toList(repository.findAll( Example.of(toData(entity))));
-    }
-
-
-    public List<E> findAll(){
-        return toList(repository.findAll());
     }
 
     protected <T> Mono<T> blocking(Callable<T> callable) {

@@ -10,22 +10,20 @@ import co.com.bancolombia.model.role.RoleName;
 import co.com.bancolombia.usecase.validations.FieldValidator;
 import co.com.bancolombia.usecase.validations.UserValidator;
 import co.com.bancolombia.usecase.validations.Validator;
-import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
 import java.util.regex.Pattern;
 
-@RequiredArgsConstructor
-public class RestauranteUseCase {
+public record RestauranteUseCase (
+        RestaurantRepository restaurantRepository,
+        UserValidator userValidator,
+        Validator validator
+){
 
     private static final Pattern NAME = Pattern.compile("^(?=.*[A-Za-zÁÉÍÓÚáéíóúÑñÜü])[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9 ]+$");
     private static final Pattern NIT = Pattern.compile("^[0-9]{10}$");
     private static final Pattern PHONE = Pattern.compile("^\\+?[0-9]{1,12}$");
-
-    private final RestaurantRepository restaurantRepository;
-    private final UserValidator userValidator;
-    private final Validator validator;
 
     public Mono<Restaurant> createRestaurant(Restaurant restaurant, AuthenticatedUser authenticatedUser) {
         return validator.validateRole(authenticatedUser.role(), RoleName.ADMIN)

@@ -42,10 +42,17 @@ public enum ExceptionCodeEnum {
     ORDER_ONE_OR_MORE_DISHES_UNAVAILABLE("Uno o más platos no están disponibles."),
     ORDER_NOT_FOUND("Pedido no encontrado."),
     ORDER_AND_EMPLOYEE_DIFFERENT_RESTAURANT("La orden y el empleado no pertenecen al mismo restaurante."),
-    ORDER_STATUS_NOT_PENDING("El pedido ya esta asignado a otro empleado."),
+    ORDER_ALREADY_ASSIGNED_TO_OTHER_EMPLOYEE("El pedido ya esta asignado a otro empleado."),
     ORDER_ALREADY_ASSIGNED_TO_EMPLOYEE("Ya tienes asignada esta orden."),
+    ORDER_NOT_BELONG_TO_CLIENT("Lo sentimos, el pedido le pertenece a otro cliente"),
+    ORDER_STATUS_NOT_PENDING("Lo sentimos, tu pedido ya está '%s' y no puede cancelarse."),
+    ORDER_STATUS_CANCELLED("Su pedido ya había sido '%s'."),
+    ORDER_STATUS_NOT_PREPARING("El pedido no esta en PREPARACIÓN, estado actual '%s'."),
+    ORDER_STATUS_NOT_READY("El pedido no esta en LISTO, estado actual '%s'."),
+    ORDER_INCORRECT_PIN_INSERTED("El PIN ingresado es incorrecto."),
 
     USER_SERVICE_ERROR("Ocurrió un error con el servicio de usuarios."),
+    ORDER_TRACE_SERVICE_ERROR("Ocurrió un error con el servicio de trazabilidad."),
     USER_ID_REQUIRED("El id del usuario es obligatorio."),
     USER_NOT_FOUND("Usuario no encontrado.");
 

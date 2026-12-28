@@ -20,7 +20,7 @@ import java.math.BigInteger;
 @Component
 public class UserClient implements UserRepository {
 
-    private static final String USERS_PATH = "/api/v1/users/";
+    private static final String USERS_PATH = "/api/v1/users";
 
     private final WebClient userWebClient;
     private final WebClientUtil webClientUtil;
@@ -62,6 +62,6 @@ public class UserClient implements UserRepository {
         if (userId == null) {
             throw new BusinessException(ExceptionCodeEnum.USER_ID_REQUIRED);
         }
-        return USERS_PATH + userId;
+        return USERS_PATH + "/" + userId;
     }
 }

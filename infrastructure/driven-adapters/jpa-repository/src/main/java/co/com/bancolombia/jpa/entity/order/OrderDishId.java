@@ -1,4 +1,4 @@
-package co.com.bancolombia.jpa.entity.orderDish;
+package co.com.bancolombia.jpa.entity.order;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
