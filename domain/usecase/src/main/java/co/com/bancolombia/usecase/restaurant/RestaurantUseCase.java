@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
 import java.math.BigInteger;
 import java.util.regex.Pattern;
 
-public record RestauranteUseCase (
+public record RestaurantUseCase(
         RestaurantRepository restaurantRepository,
         UserValidator userValidator,
         Validator validator

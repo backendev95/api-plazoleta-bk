@@ -6,7 +6,7 @@ import co.com.bancolombia.api.security.AuthenticatedUserResolver;
 import co.com.bancolombia.api.utils.Util;
 import co.com.bancolombia.model.enums.ExceptionCodeEnum;
 import co.com.bancolombia.model.exceptions.BusinessException;
-import co.com.bancolombia.usecase.restaurant.RestauranteUseCase;
+import co.com.bancolombia.usecase.restaurant.RestaurantUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class RestaurantHandler {
 
-    private final RestauranteUseCase restauranteUseCase;
+    private final RestaurantUseCase restaurantUseCase;
     private final RestaurantDtoMapper restaurantDtoMapper;
     private final Util util;
 
@@ -32,7 +32,7 @@ public class RestaurantHandler {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(request.bodyToMono(CreateRestaurantRequest.class)
                         .switchIfEmpty(BusinessException.error(ExceptionCodeEnum.GENERAL_INVALID_REQUEST)))
-                .flatMap(tuple -> restauranteUseCase
+                .flatMap(tuple -> restaurantUseCase
                         .createRestaurant(restaurantDtoMapper.toModel(
                                 tuple.getT2()),
                                 tuple.getT1()))
@@ -44,7 +44,7 @@ public class RestaurantHandler {
                 AuthenticatedUserResolver.from(request),
                 util.intParam(request, "page", 0,0, Integer.MAX_VALUE),
                 util.intParam(request, "size", 10,1, 50))
-                .flatMapMany(tuple -> restauranteUseCase
+                .flatMapMany(tuple -> restaurantUseCase
                         .getAllRestaurants(
                                 tuple.getT2(),
                                 tuple.getT3(),
@@ -73,7 +73,7 @@ public class RestaurantHandler {
     public Mono<ServerResponse> validateIsOwnership(ServerRequest request) {
         return AuthenticatedUserResolver.from(request)
                 .zipWith(util.parseId(request, "id"))
-                .flatMap(tuple -> restauranteUseCase
+                .flatMap(tuple -> restaurantUseCase
                         .validateIsOwnership(
                                 tuple.getT2(),
                                 tuple.getT1()))

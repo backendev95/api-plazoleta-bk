@@ -10,8 +10,6 @@ public final class PinGenerator {
     }
 
     public static String generate() {
-        String pinNumber = String.format("%06d", RANDOM.nextInt(1_000_000));
-        System.out.println("::::::::::::::::::: pinNumber ::::::::::::::::::: " + pinNumber);
-        return pinNumber;
+        return String.format("%06d", RANDOM.nextInt(1_000_000));
     }
 }

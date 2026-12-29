@@ -10,7 +10,6 @@ import co.com.bancolombia.model.exceptions.FieldError;
 import co.com.bancolombia.model.exceptions.ValidationException;
 import co.com.bancolombia.model.order.Order;
 import co.com.bancolombia.model.order.OrderDish;
-import co.com.bancolombia.model.order.OrderTrace;
 import co.com.bancolombia.model.order.gateway.OrderRepository;
 import co.com.bancolombia.model.restaurant.gateway.RestaurantRepository;
 import co.com.bancolombia.model.user.gateways.UserRepository;

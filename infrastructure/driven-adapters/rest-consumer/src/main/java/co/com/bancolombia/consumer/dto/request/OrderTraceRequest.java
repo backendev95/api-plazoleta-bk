@@ -18,5 +18,19 @@ public record OrderTraceRequest(
             String newStatus,
             Instant changeAt
     ){}
+
+    public static OrderTraceRequest from(OrderTrace trace) {
+        return new OrderTraceRequest(
+                trace.orderId(),
+                trace.clientId(),
+                trace.restaurantId(),
+                trace.historyStatuses().stream()
+                        .map(history -> new HistoryStatusRequest(
+                                history.employeeId(),
+                                history.previousStatus(),
+                                history.newStatus(),
+                                history.changeAt()))
+                        .toList());
+    }
 }
 

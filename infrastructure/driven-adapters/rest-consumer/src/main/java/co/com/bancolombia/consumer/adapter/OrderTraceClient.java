@@ -1,6 +1,7 @@
 package co.com.bancolombia.consumer.adapter;
 
 import co.com.bancolombia.consumer.config.OrderTraceProperties;
+import co.com.bancolombia.consumer.dto.request.OrderTraceRequest;
 import co.com.bancolombia.consumer.util.WebClientUtil;
 import co.com.bancolombia.model.enums.ExceptionCodeEnum;
 import co.com.bancolombia.model.order.OrderTrace;
@@ -37,7 +38,7 @@ public class OrderTraceClient implements OrderTraceRepository {
         return webClientUtil.post(
                 orderTraceWebClient,
                 TRACE_PATH + ORDERS,
-                orderStatus,
+                OrderTraceRequest.from(orderStatus),
                 new ParameterizedTypeReference<Void>(){},
                 orderTraceProperties.resilienceOrDefault(),
                 ExceptionCodeEnum.ORDER_TRACE_SERVICE_ERROR);
@@ -48,7 +49,7 @@ public class OrderTraceClient implements OrderTraceRepository {
         return webClientUtil.patch(
                 orderTraceWebClient,
                 TRACE_PATH + ORDERS,
-                orderTrace,
+                OrderTraceRequest.from(orderTrace),
                 new ParameterizedTypeReference<Void>(){},
                 orderTraceProperties.resilienceOrDefault(),
                 ExceptionCodeEnum.ORDER_TRACE_SERVICE_ERROR);
